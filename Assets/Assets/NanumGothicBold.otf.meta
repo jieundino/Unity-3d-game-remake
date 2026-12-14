@@ -1,0 +1,24 @@
+fileFormatVersion: 2
+guid: cfc7e894b61b7f646ba969e314bbe97c
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - NanumGothicOTF
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: a9b4a9e4a0241ae449648ea28ad81074, type: 3}
+  - {fileID: 12800000, guid: c46d2e2d4b12d5d48904e95871465295, type: 3}
+  - {fileID: 12800000, guid: 4e5269cfecc1dbf45a3f99700920060c, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

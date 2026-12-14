@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: 6929992a3732fe34a85fa6f7b043af97
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Ycomputer
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: b791701e06496e040ad540e9caf671b3, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
