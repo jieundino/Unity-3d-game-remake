@@ -1,0 +1,43 @@
+GE_ENV WindowsPlayer 2022.3.62f2 development=True Direct3D11 AMD Radeon RX 6600 1280x720 quality=Ultra vsync=1 targetFrameRate=-1
+GE_GC_VALID title True
+GE_GC title frames=240 p50=0 p95=0 p99=0 max=0 bytes
+GE_OBJECTS title Texture2D count=20 nativeBytes=1797329
+GE_OBJECTS title RenderTexture count=2 nativeBytes=44237744
+GE_OBJECTS title AudioClip count=3 nativeBytes=58999778
+GE_OBJECTS title Mesh count=1 nativeBytes=6916
+GE_TRANSITION direct Game Main Scene 1121 ms
+GE_GC_VALID main_first True
+GE_GC main_first frames=240 p50=50 p95=50 p99=50 max=50 bytes
+GE_OBJECTS main_first Texture2D count=186 nativeBytes=669766709
+GE_OBJECTS main_first RenderTexture count=36 nativeBytes=187089216
+GE_OBJECTS main_first AudioClip count=8 nativeBytes=64421718
+GE_OBJECTS main_first Mesh count=158 nativeBytes=15544730
+GE_PHONE main_first smartphone_ao 2048x2048 format=BC7 mipmaps=12 readable=False nativeBytes=5592938
+GE_PHONE main_first smartphone_d 2048x2048 format=BC7 mipmaps=12 readable=False nativeBytes=5592938
+GE_PHONE main_first smartphone_mask 2048x2048 format=BC7 mipmaps=12 readable=False nativeBytes=5592938
+GE_PHONE main_first smartphone_n 2048x2048 format=BC5 mipmaps=12 readable=False nativeBytes=5592938
+GE_PHONE main_first smartphone_s 2048x2048 format=BC7 mipmaps=12 readable=False nativeBytes=5592938
+GE_PHONE main_first smartphone_screen 512x1024 format=DXT1 mipmaps=11 readable=False nativeBytes=350050
+GE_TRANSITION direct StudyRoom 73 ms
+GE_TRANSITION game_action Bookgame 29 ms
+GE_GC_VALID book_1 True
+GE_GC book_1 frames=240 p50=50 p95=178 p99=300 max=334 bytes
+GE_OBJECTS book_1 Texture2D count=35 nativeBytes=29901367
+GE_OBJECTS book_1 RenderTexture count=4 nativeBytes=81479520
+GE_OBJECTS book_1 AudioClip count=7 nativeBytes=64287514
+GE_OBJECTS book_1 Mesh count=5 nativeBytes=103728
+GE_TRANSITION game_action StudyRoom 181 ms
+GE_TRANSITION direct Game Main Scene 212 ms
+GE_GC_VALID main_return_1 True
+GE_GC main_return_1 frames=240 p50=50 p95=50 p99=50 max=50 bytes
+GE_OBJECTS main_return_1 Texture2D count=186 nativeBytes=669832245
+GE_OBJECTS main_return_1 RenderTexture count=36 nativeBytes=187089216
+GE_OBJECTS main_return_1 AudioClip count=8 nativeBytes=64421718
+GE_OBJECTS main_return_1 Mesh count=159 nativeBytes=15559890
+GE_TRANSITION direct GameStart 22 ms
+GE_GC_VALID restart_title True
+GE_GC restart_title frames=240 p50=50 p95=50 p99=50 max=50 bytes
+GE_OBJECTS restart_title Texture2D count=34 nativeBytes=14673083
+GE_OBJECTS restart_title RenderTexture count=2 nativeBytes=44237744
+GE_OBJECTS restart_title AudioClip count=5 nativeBytes=59328914
+GE_OBJECTS restart_title Mesh count=4 nativeBytes=93896
