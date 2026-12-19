@@ -146,3 +146,9 @@ Guilty Escape Remake는 2022년 팀 프로젝트로 개발한 Unity 기반 3D 1�
 Guilty Escape Remake
 
 Personal Game Client Programming Project · 2026
+
+## Windows 최적화 기록 · 2026-12-20
+
+Smartphone Native Size 107.00 → 27.00 MiB, 책 GC p50 88 → 50 B/frame을 WindowsPlayer에서 확인했습니다. 변경 후 측정은 항목별 1회이며 Release는 타이틀만 측정했습니다. 전체 기능 회귀와 휴대폰 상호작용은 수동 검증이 필요합니다.
+
+- [최적화 결과·측정 조건·한계](docs/optimization/README.md)

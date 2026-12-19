@@ -12,6 +12,7 @@ public class BookGameTimer : MonoBehaviour
     public GameObject GamePanel;
 
     //public Text gameOverText;
+    private int displayedSeconds = 20;
     float time = 20; //제한 시간 30초
 
     public bool isClear;
@@ -41,7 +42,12 @@ public class BookGameTimer : MonoBehaviour
     void Update()
     {
         time -= Time.deltaTime;
-        timeText.text = time.ToString();
+        int seconds = Mathf.Max(0, Mathf.CeilToInt(time));
+        if (seconds != displayedSeconds)
+        {
+            displayedSeconds = seconds;
+            timeText.text = seconds.ToString();
+        }
 
         //만약 0초가 되었을 경우
         if(time <= 0)
