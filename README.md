@@ -109,7 +109,7 @@ Guilty Escape Remake는 2022년 팀 프로젝트로 개발한 Unity 기반 3D 1�
 
 - [x] 기존 프로젝트 확보 및 원본 보존
 - [x] Legacy GitHub Repository 구성
-- [ ] Remake Repository 구성
+- [x] Remake Repository 구성
 - [ ] 기존 게임 정상 실행 및 빌드 검증
 - [ ] Legacy Baseline 성능 측정
 - [ ] 프로젝트 및 코드 구조 분석
