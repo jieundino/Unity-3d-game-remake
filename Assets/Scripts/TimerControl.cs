@@ -11,6 +11,8 @@ public class TimerControl : MonoBehaviour
     //public Text gameOverText;
     public float thisgametime = 600f; //제한 시간 600초 10분
     int min, sec;
+    private int displayedMinutes = -1;
+    private int displayedSeconds = -1;
 
     private bool isEnd = false;
 
@@ -54,8 +56,7 @@ public class TimerControl : MonoBehaviour
         //만약 0초가 되었을 경우
         if(min <= 0 && sec <= 0)
         {
-            timeText[0].text = 0.ToString();
-            timeText[1].text = 0.ToString();
+            UpdateTimeText(0, 0);
 
             isEnd = true;
         }
@@ -68,8 +69,7 @@ public class TimerControl : MonoBehaviour
             }
             else
             {
-                timeText[0].text = min.ToString();
-                timeText[1].text = sec.ToString();
+                UpdateTimeText(min, sec);
             }
         }
 
@@ -80,4 +80,17 @@ public class TimerControl : MonoBehaviour
     }
 
 
+    private void UpdateTimeText(int minutes, int seconds)
+    {
+        if (minutes != displayedMinutes)
+        {
+            displayedMinutes = minutes;
+            timeText[0].text = minutes.ToString();
+        }
+        if (seconds != displayedSeconds)
+        {
+            displayedSeconds = seconds;
+            timeText[1].text = seconds.ToString();
+        }
+    }
 }
