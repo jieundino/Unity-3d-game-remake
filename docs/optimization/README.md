@@ -1,5 +1,7 @@
 # Guilty Escape — Windows 최적화
 
+추가 기록: [Bookgame GC A/B 3가지 입력 조건 비교 및 호출 스택 수집 절차](Bookgame-GC-AB-followup.md). 아래 기존 기준선·실험 기록은 그대로 보존한다.
+
 2026-12-20. Unity 클라이언트 포트폴리오를 위한 개인 최적화 실험이다. 원본 `jieundino/3D-Contents-Game-Moon_Final@4475fc3d`의 Windows 기준선을 재사용했고, 변경은 개인 `Unity-3d-game-remake`에만 적용했다.
 
 ## 변경
