@@ -1,154 +1,127 @@
 # Guilty Escape — Remake
 
-**Unity 3D Game Remake & Performance Optimization**
+2022년 팀 프로젝트로 제작한 Unity 3D 1인칭 퍼즐·추리 게임을 기반으로 한 개인 리메이크 프로젝트입니다. WindowsPlayer에서 리소스 메모리와 GC.Alloc을 측정하고, 텍스처 압축과 타이머 UI 갱신을 수정해 변경 전후를 비교했습니다.
 
-2022년에 제작한 3D 퍼즐·추리 게임 Guilty Escape를 기반으로 진행하는 개인 리메이크 프로젝트입니다.
+## Preview
 
-![Unity](https://img.shields.io/badge/Unity-000000?style=flat-square&logo=unity&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-512BD4?style=flat-square&logo=csharp&logoColor=white)
-![Project](https://img.shields.io/badge/Project-Personal%20Remake-blue?style=flat-square)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=flat-square)
+![WindowsPlayer에서 캡처한 Smartphone 근접 렌더](docs/images/smartphone-windowsplayer.png)
 
----
+기존 Development WindowsPlayer의 동일 카메라 시각 비교에 사용한 Smartphone 근접 렌더 캡처입니다.
 
-## 01. Project Overview
+## Optimization Highlights
 
-Guilty Escape Remake는 2022년 팀 프로젝트로 개발한 Unity 기반 3D 1인칭 퍼즐·추리 게임을 재구현하는 개인 프로젝트입니다.
+- **Smartphone Native Size 107→27 MiB:** 2048 해상도·Mipmap을 유지하고 본체 맵 5개의 Windows 포맷을 BC7/BC5로 변경해 **74.76% 감소**.
+- **Release 배포 크기 6.81% 감소:** 동일한 배포 제외 기준으로 1,067,052,864→994,366,402 B.
+- **Bookgame 지속 할당 감소:** 무입력 약 2~20초 구간의 GC Alloc/frame p50 **88→50→0 B**, 할당 합계 A→C **82.46% 감소**. A/B 각 1회, C 3회 실행별 통계 중앙값의 참고 비교입니다.
+- **호출 스택으로 잔여 원인 확인:** `TimerControl.Update → Int32.ToString`의 매프레임 분·초 문자열 생성을 확인하고, 표시값 변경 시에만 갱신하도록 수정했습니다.
 
-기존 프로젝트의 게임 콘셉트와 핵심 콘텐츠를 기반으로 코드 구조, 게임 시스템, 리소스 관리 및 렌더링 성능을 분석하고 개선하는 것을 목표로 합니다.
+## Project Overview
 
-단순한 게임 콘텐츠 리메이크에 그치지 않고, 기존 프로젝트의 기술적 한계를 파악하고 개선 효과를 정량적으로 검증하는 데 중점을 둡니다.
+밀실 살인사건 현장을 배경으로 10분 안에 단서를 모으고 사건의 진실을 추리하는 게임입니다. 원본에는 공간 탐색·오브젝트 조사, 체스·책 피하기·욕조 청소·애너그램 미니게임, 경찰 심문을 통한 엔딩 분기가 있습니다.
 
-| 구분 | 내용 |
+| 항목 | 내용 |
 |---|---|
-| 프로젝트명 | Guilty Escape Remake |
-| 원본 개발 시기 | 2022년 |
-| 리메이크 시작 | 2026년 12월 |
-| 개발 형태 | 개인 프로젝트 |
+| 원본 / 개인 리메이크 시작 | 2022년 팀 프로젝트 / 2026년 12월 |
 | 장르 | 3D Puzzle / Mystery / Escape Room |
-| 개발 엔진 | Unity |
-| 개발 언어 | C# |
-| 개발 상태 | In Development |
+| 기술 | Unity 2022.3.62f2 · C# · Windows x64 · Direct3D 11 |
+| 현재 범위 | 원본 소스 보존, 개인 저장소에서 성능 분석·최소 수정·측정 비교 |
+| 원본 기준 | `4475fc3d` |
 
-## 02. Original Project
+[Original Repository — Guilty Escape](https://github.com/jieundino/3D-Contents-Game-Moon_Final)
 
-기존 Guilty Escape는 밀실 살인사건 현장을 배경으로 제한 시간 안에 단서를 수집하고 사건의 진실을 추리하는 게임입니다.
+## Technical Improvements
 
-- 3D 1인칭 시점 기반 공간 탐색
-- 10분 제한 시간 시스템
-- 오브젝트 조사 및 단서 수집
-- 체스, 책 피하기, 욕조 청소, 애너그램 미니게임
-- 경찰 심문을 통한 엔딩 분기
+### Smartphone Texture — BC7 / BC5
 
-**Original Repository:** [Guilty Escape — Legacy](https://github.com/jieundino/3D-Contents-Game-Moon_Final)
+`Assets/Prefabs/Smartphone/`의 AO·Albedo·Mask·Specular에 BC7, Normal에 BC5를 적용했습니다. Windows Standalone override만 바꾸고 2048×2048·Mipmap·머티리얼 참조를 유지했습니다. 이미 DXT1인 `smartphone_screen`은 변경하지 않았습니다.
 
-## 03. Remake Objectives
+Development WindowsPlayer에서 실제 로드 포맷과 Native Size를 확인했습니다. 동일 카메라의 압축 전후 근접 렌더에서는 뚜렷한 회귀를 관측하지 못했으며, 실제 단서 판독·상호작용 회귀는 별도 검증이 남아 있습니다.
 
-### Performance Optimization
+### BookGameTimer — 표시 변경 시 갱신
 
-- Unity Profiler 기반 CPU 및 GPU 병목 분석
-- Memory Profiler 기반 메모리 사용량 분석
-- Texture, Mesh 및 Audio 리소스 최적화
-- Draw Call 및 렌더링 비용 개선
-- GC Allocation 및 불필요한 메모리 할당 개선
-- Scene 로딩 및 빌드 용량 개선
+`Assets/Scripts/BookGameTimer.cs`의 매프레임 `float.ToString()`을 표시 초가 바뀔 때만 호출하도록 수정했습니다. 내부 float 시간과 20초 제한·종료·복귀 처리는 유지하고, 화면 표시는 올림한 정수 초로 변경했습니다.
 
-### Code Refactoring
+### A/B 비교 — 초기 p99 증가 추적
 
-- 기존 C# 스크립트 및 의존성 분석
-- 게임 시스템별 책임 분리
-- 코드 결합도 감소 및 유지보수성 개선
-- 플레이어 조작 및 상호작용 시스템 개선
-- 게임 진행 및 상태 관리 구조 개선
-- 재사용 가능한 컴포넌트 설계
+초기 240프레임 측정에서는 p99가 260→300 B로 증가했습니다. 이후 걷기·소수 점프, 무입력, 걷기·다수 점프 조건을 A/B 각각 1회씩 비교했으며, 세 조건에서 증가 방향은 재현되지 않았습니다. **초기 증가의 정확한 원인은 미확정**입니다. 서로 다른 입력 조건의 3개 실행을 동일 조건 3회로 취급하지 않았습니다.
 
-### Gameplay & UI/UX
+### GC.Alloc 호출 스택 — 지속 할당과 간헐 할당 구분
 
-- 기존 게임 플레이 흐름 개선
-- 단서 수집 및 퍼즐 시스템 개선
-- 플레이어 상호작용 피드백 개선
-- UI 가독성 및 사용자 경험 개선
+정량 측정과 분리한 Allocation Call Stacks ON 진단에서 다음을 확인했습니다. Deep Profile은 OFF로 유지했습니다.
 
-## 04. Legacy Analysis
+- `TimerControl.Update`: 300프레임에서 600건·15,000 B, 매프레임 두 번의 `Int32.ToString`에 대응하는 **50 B/frame**.
+- `BulletSpawner.Update → Instantiate`, `Bullet.Start`, `Bullet.OnTriggerEnter` 아래의 간헐 할당. `Destroy` 단독 원인으로 확정하지 않았습니다.
+- 0초 패널 활성화 시 `Text.OnEnable`, `TextGenerator`, UI 메시 생성 경로. 해당 프레임 전체 **78,674 B**를 확인했지만 매프레임 반복되는 대규모 할당이라고 일반화하지 않았습니다.
 
-기존 프로젝트의 소스코드, Scene, Prefab 및 에셋 구조를 분석하고 성능 측정을 통해 개선 대상을 선정합니다.
+### TimerControl — 분·초 변경 시 갱신
 
-초기 분석 항목은 다음과 같습니다.
+`Assets/Scripts/TimerControl.cs`에 직전 표시 분·초를 저장해, 값이 달라질 때만 문자열 생성과 UI Text 갱신을 하도록 수정했습니다. 기존 계산·초기 표시·표시 형식·시간 진행·만료 처리를 유지했습니다. B 빌드와 측정 원본을 보존하고 이 변경만 적용한 C 빌드를 비교했습니다.
 
-| 분석 영역 | 검증 대상 |
-|---|---|
-| CPU | Main Thread, Script Execution |
-| GPU | GPU Frame Time, Rendering Cost |
-| Memory | Texture, Mesh, Audio, Managed Memory |
-| Rendering | Draw Calls, Batches, SetPass Calls |
-| Garbage Collection | GC Allocation, GC Collection |
-| Assets | 에셋 크기, 중복 리소스, Import Settings |
-| Architecture | 스크립트 책임, 의존성 및 유지보수성 |
+책 Object Pooling, 0초 UI, 이동 입력 코드는 수정하지 않았습니다.
 
-## 05. Performance Benchmark
+## Performance Benchmark
 
-동일한 테스트 환경에서 기존 버전과 리메이크 버전의 성능을 측정하고 비교합니다.
+### Texture 및 Release 배포 크기
 
-| Metric | Legacy | Remake | Improvement |
+| 항목 | 변경 전 | 변경 후 | 감소 |
 |---|---:|---:|---:|
-| Average FPS | TBD | TBD | TBD |
-| CPU Frame Time | TBD | TBD | TBD |
-| GPU Frame Time | TBD | TBD | TBD |
-| Total Used Memory | TBD | TBD | TBD |
-| Texture Memory | TBD | TBD | TBD |
-| Mesh Memory | TBD | TBD | TBD |
-| GC Alloc / Frame | TBD | TBD | TBD |
-| Draw Calls | TBD | TBD | TBD |
-| SetPass Calls | TBD | TBD | TBD |
-| Scene Loading Time | TBD | TBD | TBD |
-| Build Size | TBD | TBD | TBD |
+| Smartphone 6개 Native Size | 107.00 MiB | 27.00 MiB | 80.00 MiB / **74.76%** |
+| Release 배포 파일 합계 | 1,067,052,864 B | 994,366,402 B | 72,686,462 B / **6.81%** |
 
-※ 성능 측정값은 동일한 하드웨어 및 테스트 조건에서 검증한 결과를 기반으로 업데이트할 예정입니다.
+Texture는 WindowsPlayer Native Object 크기 합계이며 프로세스 메모리 전체를 뜻하지 않습니다. 배포 크기는 양쪽 모두 `BurstDebugInformation_DoNotShip` 파일을 제외했습니다. Release 크기는 Smartphone·BookGameTimer 반영 빌드의 기존 결과이며, C는 Development GC 추가 실험입니다.
 
-## 06. Development Roadmap
+### 무입력 Bookgame 약 2~20초
 
-- [x] 기존 프로젝트 확보 및 원본 보존
-- [x] Legacy GitHub Repository 구성
-- [x] Remake Repository 구성
-- [ ] 기존 게임 정상 실행 및 빌드 검증
-- [ ] Legacy Baseline 성능 측정
-- [ ] 프로젝트 및 코드 구조 분석
-- [ ] 리소스 및 메모리 최적화
-- [ ] 렌더링 성능 최적화
-- [ ] 게임 시스템 리팩터링
-- [ ] 게임 플레이 및 UI/UX 개선
-- [ ] 통합 테스트 및 품질 검증
-- [ ] 최적화 전후 성능 비교
-- [ ] 기술 문서 및 포트폴리오 작성
+| GC Alloc 지표 | A: 변경 전 타이머 | B: BookGameTimer 수정 | C: TimerControl 추가 수정 |
+|---|---:|---:|---:|
+| p50 (B/frame) | 88 | 50 | 0 |
+| p95 (B/frame) | 216 | 178 | 128 |
+| p99 (B/frame) | 320 | 282 | 214 |
+| total (B) | 331,052 | 205,964 | 58,082 |
 
-## 07. Technical Documentation
+**A/B는 무입력 각 1회, C는 동일 무입력3회의 실행별 통계 중앙값**입니다. 표본 전체를 합친 분위수가 아닙니다. A/B는 3가지 입력 비교 중 무입력 실행만 사용했습니다. 진행 구간은 B 2,967프레임, C 2,966~2,967프레임입니다.
 
-프로젝트 분석 과정과 기술적 개선 사항은 별도의 기술 문서로 관리할 예정입니다.
+- A→C total 감소: **82.46%** / B→C: **71.80%**.
+- C의 240프레임 비교 구간은 3회 모두 p50/p95/p99 **0/0/128 B**로 동일했습니다.
+- C 3회차 진행 max는 708 B로 B 698 B보다 높았습니다. 모든 스파이크가 개선된 것은 아닙니다.
 
-- Legacy Project Analysis
-- Performance Profiling Report
-- Memory Optimization
-- Rendering Optimization
-- Code Architecture & Refactoring
-- Performance Comparison
-- Troubleshooting & Development Log
+측정 환경은 Windows 11 Home 26300, Ryzen 7 5800X, RAM 63.92 GiB, RX6600(driver 32.0.21030.2001), Unity 2022.3.62f2 Development WindowsPlayer, D3D11, 1280×720 창, Ultra, VSync 1, 165 Hz, targetFrameRate -1, seed 12345입니다. A/B/C 모두 현재 Smartphone 압축 설정과 같은 계측 코드를 사용했습니다.
 
-## 08. Development Principles
+`ProfilerRecorder`의 `GC Allocated In Frame`을 사전 할당 버퍼에 수집하고 종료 후 CSV로 저장했습니다. 프레임 교정·Recorder 유효성·누락을 확인했고, 정량 측정에서는 Deep Profile/Allocation Call Stacks를 껐습니다. 감소율은 횟수가 다른 실행 간 참고 비교이며 통계적 유의성을 주장하지 않습니다.
 
-- 성능 측정을 기반으로 개선 대상 선정
-- 개선 전후의 정량적 검증
-- 변경 목적이 명확한 단위별 Git Commit
-- 기존 기능에 대한 회귀 테스트
-- 기술적 의사결정 및 문제 해결 과정 문서화
+## Validation & Limitations
 
----
+- **확인:** Windows x64 Release/Development 빌드, 실제 Texture 포맷·Native Size, C 3회 Bookgame 20초 진행·0초·서재 복귀, CSV 프레임 연속성과 교정.
+- **로직 점검:** 기존/수정 TimerControl 소스를 최소 Unity 스텁에서 60,100회 Update 비교해 초기 표시·시간 진행·분 경계·일시정지 deltaTime0·만료 상태의 동등성을 확인했습니다. Player 전체 회귀를 대체하지는 않습니다.
+- **남은 검증:** 전역10분 타이머 만료, 모든 씬·일시정지·표시 조건, 최적화 후 스마트폰 상호작용과 전체 GameClear 경로. 기존 원본의 수동 책·화장실 각 1회 및 GameClear 도달 기록을 최적화 후 성공으로 전용하지 않습니다.
+- **비교 제외:** 0초·서재 체류 시간이 달라 해당 total은 직접 비교하지 않았습니다. 호출 스택 ON 진단 수치도 정량 A/B/C 결과에 합치지 않았습니다.
+- **성과 범위:** p50=0은 모든 프레임 또는 전체 게임의 GC 할당 제거를 뜻하지 않습니다. FPS 개선·전체 게임 프로세스 메모리 감소·누수 해결은 입증하지 않았습니다. 0초 UI의 단발 할당도 남아 있습니다.
+- Release 기준선은 3회 중앙값, 변경 후 Release는 타이틀 1회여서 전체 게임 전후 비교가 성립하지 않습니다. Bookgame 결과는 Development 측정입니다.
 
-Guilty Escape Remake
+## Technical Documentation
 
-Personal Game Client Programming Project · 2026
+| 문서 | 내용 |
+|---|---|
+| [최적화 결과 요약](docs/optimization/README.md) | 초기 기준선·최종 결과·조건·한계 |
+| [Bookgame A/B 비교](docs/optimization/Bookgame-GC-AB-followup.md) | 입력 조건 3가지, 초기 p99 증가 미재현, 프레임 계측 |
+| [GC.Alloc 호출 스택](docs/optimization/Bookgame-GC-CallStacks.md) | 지속 할당·책 생성/충돌·0초 UI 경로 |
+| [TimerControl B/C 결과](docs/optimization/Bookgame-GC-BC-results.md) | C 3회 통계·감소율·검증 범위 |
+| [초기 Development 측정 발췌](docs/optimization/measurements.txt) | WindowsPlayer 포맷·자원 크기·GC 표본 |
 
-## Windows 최적화 기록 · 2026-12-20
+개인 작업은 개선 범위·실험 조건 결정, 수동 플레이와 경로 확인, 결과 검토입니다. Codex는 Import Settings와 타이머 최소 수정, 분리 사본 빌드·계측 도구·저장 캡처 분석, 집계·문서·Git 작업을 지원했습니다. 원본 게임은 팀 프로젝트이며 현재 분석·개선은 개인 리메이크 저장소에서 진행했습니다.
 
-Smartphone Native Size 107.00 → 27.00 MiB를 확인했습니다. 후속 TimerControl 최적화는 무입력 B 1회/C 3회 비교에서 Bookgame GC p50 50 → 0 B/frame을 관측했습니다. 약0~20초 할당 합계는 C 실행별 중앙값 기준 60.72% 감소했습니다. 모든 프레임의 무할당이나 FPS 개선을 뜻하지 않으며, Release 전체 기능 회귀와 휴대폰 상호작용은 수동 검증이 필요합니다.
+## Development Roadmap
 
-- [최적화 결과·측정 조건·한계](docs/optimization/README.md)
+완료한 작업:
+
+- [x] 원본 보존 및 WindowsPlayer 기준선 확보
+- [x] Smartphone BC7/BC5 적용·Native Size 및 근접 렌더 비교
+- [x] BookGameTimer 갱신 최소화·입력 조건별 A/B 확인
+- [x] GC.Alloc 호출 스택 분석·TimerControl 수정·C 3회 비교
+- [x] 구현·측정 조건·한계를 기술 문서로 기록
+
+다음 작업:
+
+- [ ] 최적화 후 전역 타이머·스마트폰 상호작용·GameClear 전체 회귀 검증
+- [ ] 별도 이슈인 이동 정지 지연의 입력 축·실제 변위 확인
+- [ ] 필요성이 확인된 경우에만 책 생성/충돌 및 0초 UI 비용 개선 검토
