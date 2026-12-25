@@ -2,7 +2,7 @@
 
 후속 진단: [GC.Alloc 호출 스택 분석](Bookgame-GC-CallStacks.md). 아래는 호출 스택 수집 전의 분석·후보 기록이며, 새로 확인된 사실은 후속 문서에 추가했다.
 
-기존 README·measurements·원시 CSV를 보존한 추가 기록이다. 정량 측정과 호출 스택 진단을 분리한다. 게임 코드 수정·재빌드·자동 플레이는 수행하지 않았다.
+기존 README·measurements·원시 CSV를 보존한 추가 기록이다. 아래 호출 스택 준비·미확인 항목은 당시 기록이며, 이후 [호출 스택 분석](Bookgame-GC-CallStacks.md)과 [C 실측](Bookgame-GC-BC-results.md)으로 후속 확인했다. 정량 측정과 호출 스택 진단을 분리한다. 게임 코드 수정·재빌드·자동 플레이는 수행하지 않았다.
 
 ## 조건 및 데이터 검증
 
@@ -16,7 +16,7 @@ A=현재 Smartphone 압축+변경 전 타이머, B=동일 압축+최적화 타�
 |②|20261225-131728-7288450.csv|20261225-132101-4556236.csv|5600 / 5861|
 |③|20261225-131836-2666738.csv|20261225-132208-2050865.csv|5902 / 5078|
 
-경로는 D:/GE/BookGC/{A,B}/Captures/. 6개 모두 프레임 간격 누락·무효 Recorder 0건, lag=1, phaseMask=62로 진입/진행/0초/복귀가 존재한다. 초기 시험 1쌍은 이번 3조건 표에 섞지 않았다.
+경로는 MEASUREMENT_ROOT/BookGC/{A,B}/Captures/. 6개 모두 프레임 간격 누락·무효 Recorder 0건, lag=1, phaseMask=62로 진입/진행/0초/복귀가 존재한다. 초기 시험 1쌍은 이번 3조건 표에 섞지 않았다.
 
 ## 비교 결과
 
@@ -60,12 +60,12 @@ A=현재 Smartphone 압축+변경 전 타이머, B=동일 압축+최적화 타�
 
 - 빌드 도우미 Source/BookGcBuild.cs와 B/GuiltyEscape_Data/boot.config에서 Development, connectProfiler=false, Deep Profiling Support=false, player-connection-mode=Listen을 확인했다. 수동 연결 가능한 구성이다. 실제 연결 성공은 Player를 실행하지 않아 미검증이다.
 - 우선 B/Run-B.cmd 사용. 최적화 후 남은 할당을 진단하고 비교가 필요할 때만 A를 같은 절차로 진단한다. 새 빌드는 필요하지 않다.
-- Unity2022.3.62f2에서 분리 사본 D:/GE/PhoneExperiment/Project를 열고 Window > Analysis > Profiler. Editor Play Mode가 아닌 해당 WindowsPlayer를 Attach to Player/Active Profiler에서 선택한다.
+- Unity2022.3.62f2에서 분리 사본 MEASUREMENT_ROOT/PhoneExperiment/Project를 열고 Window > Analysis > Profiler. Editor Play Mode가 아닌 해당 WindowsPlayer를 Attach to Player/Active Profiler에서 선택한다.
 - Deep Profile OFF, Call Stacks 드롭다운의 GC.Alloc ON. CPU Usage의 Timeline 또는 Hierarchy/Raw Hierarchy를 사용한다.
 - 중요: 기존 BookGcCapture는 시작 시와 F8에서 Profiler.enabled 및 enableAllocationCallstacks를 false로 만든다. **F8 이후 Profiler의 Record를 OFF→ON, GC.Alloc Call Stacks도 OFF→ON으로 다시 적용**해야 한다. 이후 매 프레임 끄는 코드는 없다. 체크 상태만 믿지 말고 실제 GC.Alloc 표본에 호출 스택이 나오는지 확인한다.
 - F7로 Manager 초기화→서재→교정 완료, F8로 Bookgame 진입. 이후 위 설정을 다시 적용하고 사용자가 직접 플레이한다. 우선 타이머가 진행되는 몇 초만 기록하고 Record OFF. 준비·창 전환으로 손실된 초는 정상 측정으로 간주하지 않는다.
 - 타이머 진행 샘플에서 GC.Alloc 선택→Call Stack/Related Data 확인. 함수명·할당 크기·프레임·타이머 진행 시점/입력 조건을 기록한다. 스택이 안 보이면 진단을 멈추고 연결·재적용 여부를 확인한다. 필요할 경우에만 새 수동 진단 실행으로 0초 이후를 별도 수집한다.
-- 최소 필요 구간의 Profiler capture를 D:/GE/BookGC/CallStacks/B-timer-고유시각.raw로 저장한다. 0초 진단은 B-zero-고유시각.raw로 분리한다. 이 디렉터리는 필요할 때 생성하며 큰 장시간 캡처·Memory snapshot은 추가하지 않는다.
+- 최소 필요 구간의 Profiler capture를 MEASUREMENT_ROOT/BookGC/CallStacks/B-timer-고유시각.raw로 저장한다. 0초 진단은 B-zero-고유시각.raw로 분리한다. 이 디렉터리는 필요할 때 생성하며 큰 장시간 캡처·Memory snapshot은 추가하지 않는다.
 - F9로 진단을 종료할 수 있다. 이때 생긴 CSV도 호출 스택 ON의 **진단 데이터**다. 기존 capture의 .txt는 OFF를 고정 문구로 저장하므로, 실제 설정을 반영한다고 믿으면 안 된다. 진단 실행의 시각과 파일명을 별도 메모하고 정량 비교에서 제외한다.
 - 실제 연결·스택 수집·플레이는 사용자 작업으로 남아 있다. 체크한 대상은 빌드 구성과 계측 소스이며 연결 성공을 주장하지 않는다.
 
@@ -85,7 +85,7 @@ Bookgame에 연결된 Assets/Scripts/PlayerMove.cs:96~123에서 GetAxis→normal
 ## 근거
 
 - 기존 정량 근거: 이 문서 상단 CSV 및 각 .csv.txt. 기존 docs/optimization/README.md와 measurements.txt는 별도 기준선이다.
-- 계측/빌드 근거: D:/GE/BookGC/Source/{BookGcCapture.cs,BookGcBuild.cs}, A/B 실행 cmd, boot.config.
+- 계측/빌드 근거: MEASUREMENT_ROOT/BookGC/Source/{BookGcCapture.cs,BookGcBuild.cs}, A/B 실행 cmd, boot.config.
 - [Unity Profiler CPU Usage 및 GC.Alloc](https://docs.unity3d.com/2022.3/Documentation/Manual/ProfilerCPU.html)
 - [Allocation call stacks의 오버헤드](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Profiling.Profiler-enableAllocationCallstacks.html)
 

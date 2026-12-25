@@ -1,8 +1,32 @@
 # Guilty Escape — Windows 최적화
 
-추가 기록: [TimerControl B/C 무입력 1회 실측 비교](Bookgame-GC-BC-results.md). 기존 아래 수치는 초기 실험 기록으로 보존한다.
+## 최종 정량 결과와 근거
 
-추가 기록: [Bookgame GC A/B 3가지 입력 조건 비교 및 호출 스택 수집 절차](Bookgame-GC-AB-followup.md). 아래 기존 기준선·실험 기록은 그대로 보존한다.
+Smartphone 텍스처 Native Size는 **107.00→27.00 MiB (80.00 MiB, 74.76% 감소)**다. Bookgame은 공통 타이머의 매프레임 문자열 생성을 추가로 줄인 C 빌드에서 GC Alloc/frame p50 **0 B**를 관측했다. 모든 프레임의 할당 제거 또는 FPS 개선을 뜻하지 않는다.
+
+| 무입력 Bookgame 조건 | A | B | C |
+|---|---|---|---|
+|코드|변경 전 BookGameTimer|BookGameTimer 표시 초 변경 시 갱신|B + TimerControl 분·초 변경 시 갱신|
+|비교 횟수|1회|1회|3회, 실행별 통계 중앙값|
+|240프레임 p50/p95/p99 (B)|88 / 88 / 216|50 / 50 / 178|0 / 0 / 128|
+|240프레임 total (B)|22,222|13,164|1,190|
+|진행 약2~20초 p50/p95/p99 (B)|88 / 216 / 320|50 / 178 / 282|0 / 128 / 214|
+|진행 약2~20초 total (B)|331,052|205,964|58,082|
+|진입 포함 약0~20초 total (B)|412,096|270,372|106,204|
+
+전체 실행은 현재 Smartphone 압축, Unity 2022.3.62f2 Windows x64 Development, RX6600/D3D11, 1280×720 창, Ultra, VSync1, seed12345 조건이다. A/B는 3가지 입력 조건 중 **무입력 2회차 각각 1회**를 사용했다. C만 동일 무입력 3회다. 감소율은 단일 B 대비 참고 수치이며 통계적으로 검증된 개선을 주장하지 않는다. 입력 타이밍·OS/캐시 상태까지 동일하다고 보장하지 않는다.
+
+B→C total 감소율은 240프레임 **90.96%**, 약2~20초 **71.80%**, 진입 포함 약0~20초 **60.72%**다. 약0~20초는 각 실행 모두 3,293프레임이며, C의 실행별 total은106,194/106,242/106,204 B다. 구간은 중복되므로 합산하지 않는다. C3 진행 max708 B는 B698 B보다 높아 모든 스파이크의 일관된 개선은 확인하지 못했다. 0초 UI max78,624 B와 전체 기능 회귀 제한도 남아 있다.
+
+초기 p99 260→300 B 증가는 아래 원본 기록으로 보존한다. 후속 A/B 세 입력 조건에서 증가 방향은 미재현됐으며, 이후 확인한 TimerControl 할당을 초기 p99 증가의 확정 원인으로 표현하지 않는다. GC.Alloc 호출 스택 ON 진단과 OFF 정량 비교는 분리했다.
+
+- [A/B 입력 조건별 측정 및 계측 방법](Bookgame-GC-AB-followup.md)
+- [GC.Alloc 호출 스택: TimerControl·책 생성/충돌·0초 UI](Bookgame-GC-CallStacks.md)
+- [B 1회/C 3회 실행별 결과·감소율·검증 한계](Bookgame-GC-BC-results.md)
+- [초기 Development 측정 발췌](measurements.txt)
+- [TimerControl 구현 커밋](https://github.com/jieundino/Unity-3d-game-remake/commit/91875033b2ea920d602d3e5134822cd3ee3fec49)
+
+## 초기 기준선 및 1차 최적화 기록
 
 2026-12-20. Unity 클라이언트 포트폴리오를 위한 개인 최적화 실험이다. 원본 `jieundino/3D-Contents-Game-Moon_Final@4475fc3d`의 Windows 기준선을 재사용했고, 변경은 개인 `Unity-3d-game-remake`에만 적용했다.
 
@@ -10,11 +34,12 @@
 
 - `Assets/Prefabs/Smartphone/`의 ao/d/mask/s `.meta`: Windows Standalone BC7, normal `.meta`: BC5. 머티리얼 참조·2048²·Mipmap·색 공간·NormalMap 설정 유지. screen은 기존 DXT1 그대로다. BC7은 색상/마스크/스페큘러의 채널과 알파를 보존하고 BC5는 노멀 XY를 저장한다.
 - `Assets/Scripts/BookGameTimer.cs`: 매 프레임 float 문자열 생성 대신 올림한 정수 초가 바뀔 때만 Text 갱신. 표시가 소수 초에서 정수 초로 변경된다. 내부 float 시간·20초 제한·종료/복귀 로직은 유지했다.
+- 후속 `Assets/Scripts/TimerControl.cs`: 분·초 표시값이 바뀔 때만 문자열 생성·UI 갱신. 원래 계산·표시 형식·시간 만료 처리는 유지했다. 위 최종 C 결과에 해당하며 아래 초기 측정에는 포함되지 않는다.
 - BulletSpawner/Bullet의 생성·파괴가 실제 병목이라는 근거가 없어 변경하지 않았다. Pooling과 메모리 정리 코드는 추가하지 않았다.
 
 ## 측정 조건과 결과
 
-Unity 2022.3.62f2, Windows 11 Home 26300, Ryzen 7 5800X, RAM 63.92 GiB, Radeon RX 6600(32.0.21030.2001), D3D11, 1280×720 창, Ultra, VSync 1, 165 Hz, targetFrameRate -1. 기존 빌드 씬 목록과 GameStart 시작 씬을 사용했다. Editor/Profiler를 종료한 뒤 Release를 실행했다.
+Unity 2022.3.62f2, Windows 11 Home 26300, Ryzen 7 5800X, RAM 63.92 GiB, Radeon RX 6600(32.0.21030.2001), D3D11, 1280×720 창, Ultra, VSync 1, 165 Hz. targetFrameRate -1은 Development에서 확인했고 기존 Release에서는 직접 계측하지 않았다. 기존 빌드 씬 목록과 GameStart 시작 씬을 사용했다. Editor/Profiler를 종료한 뒤 Release를 실행했다.
 
 | 항목 | 기존 | 변경 후 | 해석 |
 | --- | ---: | ---: | --- |
@@ -46,20 +71,20 @@ Release 1회 실행 51.61초에서 최고 Private 337.46 MiB, WS 209.66 MiB, 시
 
 ## 재현 자료
 
-빌드 사본은 `D:/GE/PhoneExperiment/Project`, 최종 빌드는 `D:/GE/PhoneExperiment/Final/{Release,Development}/GuiltyEscape.exe`다. 캐시와 임시 파일도 같은 작업 폴더에 모았다. 빌드/실행 전·중 Commit 여유 8 GiB, D 여유 30 GiB, C 여유 10 GiB 미만이면 중지하는 보호 조건을 사용했다.
+`MEASUREMENT_ROOT`는 PC별 별도 측정 작업 폴더를 뜻하는 표기다. 원시 CSV/RAW/이미지와 재현 스크립트는 해당 폴더에 보존하며 Git에는 포함하지 않는다. 하위 상대 경로는 상세 문서의 캡처 식별자와 대응한다. 빌드/실행 전·중 Commit 여유 8 GiB, 작업 드라이브 여유 30 GiB, 시스템 드라이브 여유 10 GiB 미만이면 중지하는 보호 조건을 사용했다.
 
 원시 자료는 로컬에 보존하며 Git에 포함하지 않았다.
 
-원본 데스크톱 폴더는 Git 메타데이터가 없어 기존 참조 저장소를 이용한 읽기 전용 status 비교를 수행했다. 기존 기록과 동일 옵션(core.quotepath=false)의 최종 비교에서 차이는 0건이었다. 개인 저장소에서 기존 사용자 README 체크 항목 변경과 기존 미추적 파일은 커밋에서 제외했다.
+원본 보존은 기준 저장소와의 읽기 전용 status 비교로 확인했다. 기존 비교 기록 대비 차이는 0건이었다.
 
-- 기준선: `D:/GE/Guilty-Escape-Windows-baseline.md`, `Guilty-Escape-optimization-plan.md`, `Logs/Release-*.csv`, `Logs/Release-FrameRetry/`.
-- 최종: `D:/GE/PhoneExperiment/Logs/Final/{Release-build.log,Development-build.log,Development-player.log}`.
-- Release 1회: `D:/GE/PhoneExperiment/Logs/Final-R01/{memory.csv,frames.csv,Player.log}`.
-- 압축 비교 이미지: `D:/GE/PhoneExperiment/Logs/phone-view-*.png`, `Logs/ReferenceVisual/phone-view-*.png`.
+- 기준선: `MEASUREMENT_ROOT/Guilty-Escape-Windows-baseline.md`, `Guilty-Escape-optimization-plan.md`, `Logs/Release-*.csv`, `Logs/Release-FrameRetry/`.
+- 최종: `MEASUREMENT_ROOT/PhoneExperiment/Logs/Final/{Release-build.log,Development-build.log,Development-player.log}`.
+- Release 1회: `MEASUREMENT_ROOT/PhoneExperiment/Logs/Final-R01/{memory.csv,frames.csv,Player.log}`.
+- 압축 비교 이미지: `MEASUREMENT_ROOT/PhoneExperiment/Logs/phone-view-*.png`, `Logs/ReferenceVisual/phone-view-*.png`.
 - [최종 Development 측정 발췌](measurements.txt). 진단 헬퍼는 빌드 사본에만 있으며 저장소의 게임 코드에 추가하지 않았다. Profiler.GetRuntimeMemorySizeLong, ProfilerRecorder GC Allocated In Frame, 250 ms 프로세스/시스템 샘플링, PresentMon을 사용했다.
 
 ## 개인 작업과 지원 범위
 
-개인 작업: 원본 게임/리메이크 프로젝트, 최적화 범위·조건 결정, 기존 수동 게임 진행 및 기준선 경로 확인. Codex 지원: 지정된 5개 Import override와 타이머 최소 수정, 분리 사본 빌드·계측 자동화, 결과 집계·문서·Git 기록. 이 기록은 전체 최적화나 전체 기능 회귀 완료를 주장하지 않는다.
+개인 작업: 원본 게임/리메이크 프로젝트, 최적화 범위·조건 결정, 수동 게임 진행 및 기준선·A/B/C 경로 확인. Codex 지원: 지정된 5개 Import override와 BookGameTimer/TimerControl 최소 수정, 분리 사본 빌드·계측 및 저장 캡처 분석 자동화, 결과 집계·문서·Git 기록. 이 기록은 전체 최적화나 전체 기능 회귀 완료를 주장하지 않는다.
 
 다음 작업은 막힌 수동 검증을 먼저 완료하는 것이다. Timer.wav는 별도 후속 후보로만 남기며 이번 변경/측정에서 제외했다. 1024 실험·다른 에셋 최적화도 진행하지 않았다.

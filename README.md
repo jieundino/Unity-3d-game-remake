@@ -149,6 +149,6 @@ Personal Game Client Programming Project · 2026
 
 ## Windows 최적화 기록 · 2026-12-20
 
-Smartphone Native Size 107.00 → 27.00 MiB, 책 GC p50 88 → 50 B/frame을 WindowsPlayer에서 확인했습니다. 변경 후 측정은 항목별 1회이며 Release는 타이틀만 측정했습니다. 전체 기능 회귀와 휴대폰 상호작용은 수동 검증이 필요합니다.
+Smartphone Native Size 107.00 → 27.00 MiB를 확인했습니다. 후속 TimerControl 최적화는 무입력 B 1회/C 3회 비교에서 Bookgame GC p50 50 → 0 B/frame을 관측했습니다. 약0~20초 할당 합계는 C 실행별 중앙값 기준 60.72% 감소했습니다. 모든 프레임의 무할당이나 FPS 개선을 뜻하지 않으며, Release 전체 기능 회귀와 휴대폰 상호작용은 수동 검증이 필요합니다.
 
 - [최적화 결과·측정 조건·한계](docs/optimization/README.md)

@@ -10,8 +10,8 @@ Unity 2022.3.62f2 Windows x64 Development / D3D11 / RX6600 / 1280×720 창 / Ult
 
 | 대상 | 원본 CSV |
 |---|---|
-|B (기존 무입력)|D:/GE/BookGC/B/Captures/20261225-132101-4556236.csv|
-|C|D:/GE/BookGC/C/Captures/20261225-153123-1108535.csv|
+|B (기존 무입력)|MEASUREMENT_ROOT/BookGC/B/Captures/20261225-132101-4556236.csv|
+|C|MEASUREMENT_ROOT/BookGC/C/Captures/20261225-153123-1108535.csv|
 
 B 5,861행 / C 8,789행. 프레임 누락·시간 역전·무효 Recorder 표본 0건. C 빈 필드 0건. 모든 read_frame−frame=1, 교정 lag=1, sample_count=1. 양쪽 진입·진행·0초·서재 복귀 구간이 존재한다. legacy240_index는 각각 0~239가 연속이고 모두 타이머 진행 phase3에 속한다. C READY/SAVED 로그를 확인했으며 검색한 Player 로그에서 Exception/Error는 없었다.
 
@@ -44,13 +44,13 @@ B 5,861행 / C 8,789행. 프레임 누락·시간 역전·무효 Recorder 표본
 - 이전/변경 TimerControl 소스를 최소 Unity 스텁에서60,100회 Update 비교해 초기00→0, deltaTime0, 분 경계,0초 및 음수 시간의 문자열·남은 시간·isEnd 동등성을 확인했다.
 - 실제 Player에서 전역10분 타이머 만료·전체 GameClear·모든 씬/일시정지/표시 회귀를 확인한 것은 아니다. 전체 기능 검증 완료라고 기록하지 않는다.
 - 불필요한 반복 측정이나 호출 스택 재수집은 하지 않았다. FPS·프레임 시간·프로세스 메모리·빌드 크기 개선은 이번 데이터로 주장하지 않는다.
-- 성능 비교는 확보했으나 게임 코드 변경은 아직 커밋·푸시하지 않았다. 추가 성과를 기존 포트폴리오 수치에 덮어쓰지 않는다.
+- 초기 1회 분석은 원본으로 보존하며 아래에 C 추가 2회 결과를 구분했다. 구현 근거는 [TimerControl 커밋](https://github.com/jieundino/Unity-3d-game-remake/commit/91875033b2ea920d602d3e5134822cd3ee3fec49)이다.
 
-관련 자료: [호출 스택 진단](Bookgame-GC-CallStacks.md), D:/GE/BookGC/C-source/README.md 및 TimerControl.{B,C}.cs.txt, Logs/Build-C.log. 최신 C CSV와 .csv.txt 및 C/Player.log는 원본 그대로 보존한다.
+관련 자료: [호출 스택 진단](Bookgame-GC-CallStacks.md), MEASUREMENT_ROOT/BookGC/C-source/README.md 및 TimerControl.{B,C}.cs.txt, Logs/Build-C.log. 최신 C CSV와 .csv.txt 및 C/Player.log는 원본 그대로 보존한다.
 
 ## 동일 무입력 조건 추가 2회 — C 총 3회
 
-최초 1회 결과는 위에 보존했다. 추가 원본은 C/Captures/20261225-154055-2780767.csv 및 20261225-154321-0313844.csv다. 최초는20261225-153123-1108535.csv다. 경로 기준 D:/GE/BookGC/. B는 기존 무입력 20261225-132101-4556236.csv 1회를 그대로 재사용했다.
+최초 1회 결과는 위에 보존했다. 추가 원본은 C/Captures/20261225-154055-2780767.csv 및 20261225-154321-0313844.csv다. 최초는20261225-153123-1108535.csv다. 경로 기준 MEASUREMENT_ROOT/BookGC/. B는 기존 무입력 20261225-132101-4556236.csv 1회를 그대로 재사용했다.
 
 3회 모두 환경 메타데이터가 일치하고(1280×720/D3D11/Ultra/VSync1/seed12345/Development/Call Stacks OFF), Recorder 유효성·sample_count·lag1·프레임 누락·시간 역전 검사를 통과했다. 총 행 수는8789/8619/8642이며 모든 실행에 phase1~5가 존재한다. legacy240 인덱스는 각각0~239가 연속이며 phase3이다. 입력 무조작은 사용자 보고를 근거로 하며 CSV에 입력 이벤트를 기록한 것은 아니다.
 
@@ -86,4 +86,4 @@ B 5,861행 / C 8,789행. 프레임 누락·시간 역전·무효 Recorder 표본
 
 0초 구간 체류는14.790/10.651/15.396초, 복귀는18.489/21.598/16.988초로 서로 다르다. 세 실행 모두 두 구간의 p50/p95/p99는0 B, 0초 max78,624 B 및 복귀 max23,510 B였다. 해당 구간의 total이나 전체 실행 total은 직접 비교하지 않는다. 단발 UI 활성화 비용은 남았다.
 
-C는 동일 조건3회, B는과거동일조건1회로 횟수가 다르다. 입력 타이밍·OS 상태·세션 간 캐시까지 동일하다고 보장하지 않는다. 감소율의 통계적 유의성을 주장하지 않는다. 전역10분 만료·전체 씬/GameClear 회귀는 여전히 별도 미검증이며 추가 Player 실행·재빌드·호출 스택 재수집·커밋·푸시는 하지 않았다.
+C는 동일 조건3회, B는과거동일조건1회로 횟수가 다르다. 입력 타이밍·OS 상태·세션 간 캐시까지 동일하다고 보장하지 않는다. 감소율의 통계적 유의성을 주장하지 않는다. 전역10분 만료·전체 씬/GameClear 회귀는 여전히 별도 미검증이며 추가 Player 실행·재빌드·호출 스택 재수집은 하지 않았다.

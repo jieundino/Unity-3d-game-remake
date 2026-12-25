@@ -1,8 +1,8 @@
 # Bookgame GC.Alloc 호출 스택 진단
 
-기존 정량 결과를 보존하는 추가 진단이다. 게임 코드 수정·게임 빌드·자동 플레이는 수행하지 않았다. 저장된 RAW를 Unity 2022.3.62f2의 별도 소형 Reader로 읽었다.
+기존 정량 결과를 보존하는 추가 진단이다. 본 문서는 C 구현 전 진단 시점의 기록이며, 후속 구현과 실측은 [B/C 결과](Bookgame-GC-BC-results.md)를 참고한다. 게임 코드 수정·게임 빌드·자동 플레이는 수행하지 않았다. 저장된 RAW를 Unity 2022.3.62f2의 별도 소형 Reader로 읽었다.
 
-| RAW (D:/GE/BookGC/CallStacks 아래) | 프레임 | GC.Alloc 표본 | 스택 주소 포함 | 총 할당 B | 최대 프레임 B |
+| RAW (MEASUREMENT_ROOT/BookGC/CallStacks 아래) | 프레임 | GC.Alloc 표본 | 스택 주소 포함 | 총 할당 B | 최대 프레임 B |
 |---|---:|---:|---:|---:|---:|
 |B-timer-20261225_233028.raw|300|828|828|22,484|758 (49번)|
 |B-timer-20261225_233455.raw|300|784|784|97,922|78,674 (211번)|
@@ -23,4 +23,4 @@
 
 추가 수집보다 우선 기존 증거를 바탕으로 TimerControl의 표시 변경 시점 갱신을 별도 최적화 후보로 검토할 수 있다. 책 생성/충돌 경로와 0초 패널의 단발 초기화 비용은 독립적으로 다뤄야 하며, 현재 증거만으로 pooling이나 광범위한 UI 변경을 시작하지 않는다. 게임 코드는 아직 변경하지 않았다.
 
-원시 스택 집계와 샘플별 상세: D:/GE/BookGC/CallStacks/B-{233028,233455}-{summary.txt,GC-details.tsv}. 미해석 스택의 상위 샘플 확인: 같은 경로의 B-{233028,233455}-context-{summary.txt,details.tsv}. 원본 RAW는 변경하지 않았다.
+원시 스택 집계와 샘플별 상세: MEASUREMENT_ROOT/BookGC/CallStacks/B-{233028,233455}-{summary.txt,GC-details.tsv}. 미해석 스택의 상위 샘플 확인: 같은 경로의 B-{233028,233455}-context-{summary.txt,details.tsv}. 원본 RAW는 변경하지 않았다.
