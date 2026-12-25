@@ -27,7 +27,7 @@
 | 현재 범위 | 원본 소스 보존, 개인 저장소에서 성능 분석·최소 수정·측정 비교 |
 | 원본 기준 | `4475fc3d` |
 
-[Original Repository — Guilty Escape](https://github.com/jieundino/3D-Contents-Game-Moon_Final)
+[Original Repository — Guilty Escape](https://github.com/jieundino/Guilty-Escape-Legacy)
 
 ## Technical Improvements
 
