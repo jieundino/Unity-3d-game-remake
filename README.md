@@ -106,6 +106,7 @@ Texture는 WindowsPlayer Native Object 크기 합계이며 프로세스 메모�
 | [Bookgame A/B 비교](docs/optimization/Bookgame-GC-AB-followup.md) | 입력 조건 3가지, 초기 p99 증가 미재현, 프레임 계측 |
 | [GC.Alloc 호출 스택](docs/optimization/Bookgame-GC-CallStacks.md) | 지속 할당·책 생성/충돌·0초 UI 경로 |
 | [TimerControl B/C 결과](docs/optimization/Bookgame-GC-BC-results.md) | C 3회 통계·감소율·검증 범위 |
+| [BGM Streaming·입력 수정](docs/optimization/BGM-Streaming-and-Input-fixes.md) | 수정 위치·원인·예상 효과·남은 검증(변경 후 미측정) |
 | [초기 Development 측정 발췌](docs/optimization/measurements.txt) | WindowsPlayer 포맷·자원 크기·GC 표본 |
 
 개인 작업은 개선 범위·실험 조건 결정, 수동 플레이와 경로 확인, 결과 검토입니다. Codex는 Import Settings와 타이머 최소 수정, 분리 사본 빌드·계측 도구·저장 캡처 분석, 집계·문서·Git 작업을 지원했습니다. 원본 게임은 팀 프로젝트이며 현재 분석·개선은 개인 리메이크 저장소에서 진행했습니다.
@@ -123,5 +124,5 @@ Texture는 WindowsPlayer Native Object 크기 합계이며 프로세스 메모�
 다음 작업:
 
 - [ ] 최적화 후 전역 타이머·스마트폰 상호작용·GameClear 전체 회귀 검증
-- [ ] 별도 이슈인 이동 정지 지연의 입력 축·실제 변위 확인
+- [ ] BGM Streaming·마우스 감도·이동 정지 지연 수정(코드 반영 완료)의 빌드·플레이 검증 및 AudioClip 메모리 측정
 - [ ] 필요성이 확인된 경우에만 책 생성/충돌 및 0초 UI 비용 개선 검토
